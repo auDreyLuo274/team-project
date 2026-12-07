@@ -19,7 +19,7 @@ import data_access.RescueGroupsPetDataAccess;
  */
 public class Main {
 
-    /** Used when PAWPORTAL_ADMIN_INVITE_CODE is not set, so the team can create admin accounts. */
+    /** The fixed invite code admins enter to sign up, shared by the team. */
     private static final String DEFAULT_INVITE_CODE = "pawportal2026";
     /** The saved rescue cats live in the repository so every teammate sees the same listings. */
     private static final Path SAVED_LISTINGS = Path.of("data", "rescuegroups-listings.json");

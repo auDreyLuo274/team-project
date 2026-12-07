@@ -91,7 +91,7 @@ and the system can keep track of my information.
 
 **Extensions:**
 - 1a. The admin asks to remove a pet: the system asks for confirmation, removes the pet, and it no longer appears in the gallery.
-- 2a. The admin chooses a breed: the system suggests the breed's typical temperament and a reference photo from The Cat API. If the API cannot be reached, the admin enters the information without suggestions.
+- 2a. The admin chooses a breed: the system suggests the breed's typical temperament and a reference photo from The Cat API. If the API cannot be reached or no `THE_CAT_API_KEY` is set, the system says so and the admin enters the information without suggestions.
 - 3a. Information is missing or not valid (for example, the age is not a whole number): the system says what to fix and the admin continues at step 2.
 - 4a. The pet cannot be saved: the system says so and nothing changes.
 
@@ -396,11 +396,20 @@ The diagrams are drawn with PlantUML. The source files are in [`docs/uml`](docs/
 
    `cd [repo name]`
 
-2. Set the admin invite code (needed to sign up as an admin):
+2. Optional: add API keys so breed lookup works and the rescue listings can refresh. Create `config.properties`
+   in the project folder (it is ignored by Git):
 
-   `export PAWPORTAL_ADMIN_INVITE_CODE=your-code-here`
- 
-3. Run the app:
+   ```properties
+   THE_CAT_API_KEY=your-cat-api-key
+   RESCUEGROUPS_API_KEY=your-rescuegroups-key
+   ```
+
+   Without keys the app still runs: it shows the saved rescue listings, and **Look up breed** says a key is needed.
+   See [API Usage](#api-usage) for details.
+
+3. To sign up as an admin, use the invite code `pawportal2026`.
+
+4. Run the app from the project folder:
 
    `mvn compile exec:java -Dexec.mainClass=app.Main`
 
