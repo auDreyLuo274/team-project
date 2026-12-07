@@ -23,6 +23,8 @@ public class Main {
     private static final String DEFAULT_INVITE_CODE = "pawportal2026";
     /** The saved rescue cats live in the repository so every teammate sees the same listings. */
     private static final Path SAVED_LISTINGS = Path.of("data", "rescuegroups-listings.json");
+    private static final String RESCUEGROUPS_KEY = "RESCUEGROUPS_API_KEY";
+    private static final String CAT_API_KEY = "THE_CAT_API_KEY";
 
     /**
      * Returns the folder that holds every saved file: users, pets, preferences and applications.
@@ -37,7 +39,18 @@ public class Main {
         return Path.of(configured.strip());
     }
 
-    static String rescueGroupsApiKey(Path projectDirectory, String environmentValue) throws IOException {
+    /**
+     * Returns an API key from the environment, or from config.properties in the project folder when the
+     * environment does not set it. IntelliJ run configurations usually start without the shell's variables,
+     * so the file lets each teammate keep their keys locally.
+     *
+     * @param projectDirectory the folder that may hold config.properties
+     * @param name the key's name, both as an environment variable and in config.properties
+     * @param environmentValue the environment variable's value, or null when it is not set
+     * @return the key, or an empty string when neither place sets it
+     * @throws IOException if config.properties cannot be read
+     */
+    static String apiKey(Path projectDirectory, String name, String environmentValue) throws IOException {
         if (environmentValue != null && !environmentValue.isBlank()) {
             return environmentValue.strip();
         }
@@ -51,7 +64,7 @@ public class Main {
         } catch (IllegalArgumentException exception) {
             throw new IOException("Could not read the local API configuration.", exception);
         }
-        return settings.getProperty("RESCUEGROUPS_API_KEY", "").strip();
+        return settings.getProperty(name, "").strip();
     }
 
     /**
@@ -65,10 +78,11 @@ public class Main {
             final Path projectDirectory = Path.of(".");
             try {
                 final RescueGroupsPetDataAccess listings = new RescueGroupsPetDataAccess(
-                        rescueGroupsApiKey(projectDirectory, System.getenv("RESCUEGROUPS_API_KEY")),
+                        apiKey(projectDirectory, RESCUEGROUPS_KEY, System.getenv(RESCUEGROUPS_KEY)),
                         projectDirectory.resolve(SAVED_LISTINGS));
+                final String catApiKey = apiKey(projectDirectory, CAT_API_KEY, System.getenv(CAT_API_KEY));
                 final AppBuilder builder = AppBuilder.forDataDirectory(dataDirectory, projectDirectory,
-                        DEFAULT_INVITE_CODE, listings);
+                        DEFAULT_INVITE_CODE, listings, catApiKey);
                 final JFrame frame = builder.build();
                 frame.setVisible(true);
                 builder.loadExternalListings(listings);

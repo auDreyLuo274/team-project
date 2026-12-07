@@ -27,7 +27,7 @@ public final class CatApiBreedDataAccess implements BreedReferenceDataAccessInte
 
     /**
      * Creates the adapter for TheCatAPI.
-     * @param apiKey an optional key for TheCatAPI
+     * @param apiKey the key for TheCatAPI, which now rejects requests without one
      */
     public CatApiBreedDataAccess(String apiKey) {
         this(apiKey, uri -> (HttpURLConnection) uri.toURL().openConnection());

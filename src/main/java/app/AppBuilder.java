@@ -146,6 +146,7 @@ public final class AppBuilder {
     private boolean refreshingListings;
     private ViewPetDetailsController detailsController;
     private ListMarkedPetsController listMarkedController;
+    private String catApiKey = System.getenv("THE_CAT_API_KEY");
 
     /**
      * Returns the applications file in the data folder, next to users, pets and preferences.
@@ -162,11 +163,12 @@ public final class AppBuilder {
 
     static AppBuilder forDataDirectory(Path dataDirectory, Path applicationDirectory, String inviteCode)
             throws IOException {
-        return forDataDirectory(dataDirectory, applicationDirectory, inviteCode, new RescueGroupsPetDataAccess(null));
+        return forDataDirectory(dataDirectory, applicationDirectory, inviteCode, new RescueGroupsPetDataAccess(null),
+                System.getenv("THE_CAT_API_KEY"));
     }
 
     static AppBuilder forDataDirectory(Path dataDirectory, Path applicationDirectory, String inviteCode,
-                                       RescueGroupsPetDataAccess externalPets) throws IOException {
+                                       RescueGroupsPetDataAccess externalPets, String catApiKey) throws IOException {
         Files.createDirectories(dataDirectory);
         final Path petFile = dataDirectory.resolve("pets.json");
         final Path previousPetFile = applicationDirectory.resolve("pets.json");
@@ -182,6 +184,7 @@ public final class AppBuilder {
         final FileUserDataAccessObject users = new FileUserDataAccessObject(dataDirectory.resolve("users.json"),
                 userFactory);
         final AppBuilder builder = new AppBuilder();
+        builder.catApiKey = catApiKey;
         builder.addShelterLogin(users, userFactory, inviteCode);
         builder.addPetManagementView(pets);
         final PetCatalog catalog = new PetCatalog(pets, externalPets);
@@ -574,7 +577,7 @@ public final class AppBuilder {
         final ManagePetViewModel viewModel = new ManagePetViewModel();
         final ManagePetPresenter presenter = new ManagePetPresenter(viewModel);
         final ManagePetInteractor interactor = new ManagePetInteractor(petDataAccess, presenter);
-        final CatApiBreedDataAccess breedDataAccess = new CatApiBreedDataAccess(System.getenv("THE_CAT_API_KEY"));
+        final CatApiBreedDataAccess breedDataAccess = new CatApiBreedDataAccess(catApiKey);
         final ManagePetController controller = new ManagePetController(interactor,
                 new BreedLookupInteractor(breedDataAccess));
         final ManagePetView view = new ManagePetView(controller, viewModel);

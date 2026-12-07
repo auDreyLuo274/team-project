@@ -251,7 +251,7 @@ canHandlePregnantAnimal and preferredSpecies (kept in the entity for the user fi
 ---
 ## API Usage
 
-| Use case | API | What PawPortal uses | Environment variable |
+| Use case | API | What PawPortal uses | Key name |
 |----------|-----|---------------------|----------------------|
 | UC2 — Add / Edit / Remove a Pet | [The Cat API](https://docs.thecatapi.com/) | Breed temperament and a reference photo for the admin form | `THE_CAT_API_KEY` |
 | UC3 — Browse and Filter Pets | [RescueGroups.org API v5](https://api.rescuegroups.org/v5/public/docs) | Live cat listings, photos and descriptions supplied by rescues within 50 miles of Toronto | `RESCUEGROUPS_API_KEY` |
@@ -263,8 +263,18 @@ After a download, commit the updated file.
 
 PawPortal cleans About text and extracts temperament and explicit health notes locally.
 
-In IntelliJ, open **Run → Edit Configurations**, select `Main`, and set keys under **Environment variables**.
-Keep API keys out of Git. The tests use fictional listings and sample API responses.
+TheCatAPI rejects requests without a key, so **Look up breed** needs `THE_CAT_API_KEY`; without one it shows a
+message and the form still works. Get a free key at [thecatapi.com](https://thecatapi.com/).
+
+To set the keys, create `config.properties` in the project folder (it is ignored by Git):
+
+```properties
+THE_CAT_API_KEY=your-cat-api-key
+RESCUEGROUPS_API_KEY=your-rescuegroups-key
+```
+
+An environment variable with the same name takes precedence over the file. In IntelliJ, set it under
+**Run → Edit Configurations → Main → Environment variables**. Keep API keys out of Git. The tests use fictional listings and sample API responses.
 
 ---
 ## Design Diagrams
